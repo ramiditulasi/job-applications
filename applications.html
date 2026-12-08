@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Job Applications</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1b1f24; --muted:#667085; --line:#e4e7ec; --accent:#2457d6; --ok:#1a7f4b; --warn:#b54708; --skip:#667085; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .stats { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 18px; min-width:130px; }
+  .stat b { display:block; font-size:24px; }
+  .stat span { color:var(--muted); font-size:13px; }
+  .bar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; }
+  .bar input, .bar select { padding:9px 12px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
+  .bar input { flex:1; min-width:220px; }
+  h2 { font-size:16px; margin:28px 0 10px; color:var(--muted); font-weight:600; letter-spacing:.02em; }
+  .tablewrap { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; min-width:860px; }
+  th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); background:#fafbfc; }
+  tr:last-child td { border-bottom:0; }
+  .co { font-weight:600; }
+  .tag { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:600; }
+  .applied { background:#e7f6ee; color:var(--ok); }
+  .skipped { background:#eef0f3; color:var(--skip); }
+  .platform-Naukri { background:#e8efff; color:var(--accent); }
+  .platform-LinkedIn { background:#e4f1fb; color:#0a66c2; }
+  .platform-Foundit { background:#f1e9fb; color:#6b3fa0; }
+  .platform-Indeed { background:#e6eefc; color:#2557a7; }
+  .platform-Other { background:#eef0f3; color:var(--skip); }
+  .prog { padding:5px 8px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; background:#fff; margin-top:6px; display:block; }
+  .prog.pending { color:var(--skip); background:#f4f5f7; }
+  .prog.shortlisted { color:#1a7f4b; background:#e7f6ee; border-color:#bfe5cf; }
+  .prog.rejected { color:#b42318; background:#fdecea; border-color:#f4c7c3; }
+  .note { color:var(--muted); font-size:13px; margin-top:3px; }
+  .warn { color:var(--warn); }
+  .empty { padding:24px; color:var(--muted); text-align:center; }
+  footer { margin-top:28px; color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>My Job Applications</h1>
+  <p class="sub">Tulasi Reddy Ramidi &middot; updated <span id="updated"></span></p>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search company, role or location">
+    <select id="platform"><option value="">All platforms</option><option>Naukri</option><option>LinkedIn</option><option>Foundit</option><option>Indeed</option></select>
+    <select id="status"><option value="">All statuses</option><option>Applied</option><option>Skipped</option></select>
+    <select id="progress"><option value="">All progress</option><option>Pending</option><option>Shortlisted</option><option>Rejected</option></select>
+  </div>
+
+  <div id="out"></div>
+
+  <footer>
+    Salary is the figure shown on the job listing; "Not disclosed" means the listing did not show one.
+    Use the selector under each company to mark Pending (default), Shortlisted or Rejected; it is saved in this browser. Edit the <code>APPLICATIONS</code> list near the bottom of this file (newest entries at the top) to add rows.
+  </footer>
+</main>
+
+<script>
+/* ===== DATA: add new applications at the TOP of this list, every day. NEVER delete any entry. ===== */
+const LAST_UPDATED = "2026-12-08";
+const APPLICATIONS = [
+  // platforms with a filter/stat: Naukri, LinkedIn, Foundit, Indeed (add new ones to the dropdown, the CSS and stats())
+  // optional field progress:"Shortlisted"|"Rejected" (default Pending); your choice in the dropdown overrides it
+  // date (YYYY-MM-DD), platform, company, role, location, mode, salary, status, note
+  {date:"2026-12-08",platform:"Naukri",company:"thinkbridge Software",role:"Business Analyst",location:"Remote",mode:"Remote",salary:"Not disclosed",status:"Applied",note:"Applied by user on thinkbridge company form (US Pacific overlap required)."},
+  {date:"2026-12-08",platform:"Indeed",company:"Revalsys Technologies",role:"Full Stack Developer (Fresher)",location:"Hyderabad",mode:"Onsite",salary:"Not disclosed",status:"Applied",note:"Applied by user on Revalsys company form."},
+  {date:"2026-12-08",platform:"Indeed",company:"Soranova Technologies Private Limited",role:"Software Developer - Fresher",location:"Remote",mode:"Remote",salary:"3-4.5 Lacs PA",status:"Applied",note:"Applied via Indeed Apply with resume on file; job alert left off."},
+  {date:"2026-12-08",platform:"Indeed",company:"Acads360 India Private Limited",role:"Python-React-SQL Developer Intern",location:"Hyderabad",mode:"Onsite",salary:"Not disclosed",status:"Applied",note:"Internship (pay not shown). Applied via Indeed Apply."},
+  {date:"2026-12-08",platform:"Indeed",company:"KTS (Kalotech Studio)",role:"Python Full Stack Developers",location:"Hyderabad",mode:"Onsite",salary:"Not disclosed",status:"Applied",note:"Requires 4+ yrs; applied via Indeed Apply at user request, no experience claimed."},
+  {date:"2026-12-08",platform:"Indeed",company:"Desirous Global Consulting",role:"AI / ML Intern (Beginner Level)",location:"Remote",mode:"Remote",salary:"1.8-3 Lacs PA",status:"Applied",note:"Applied via company form (user approved; expected CTC 3 LPA). Form returned to home page, no explicit confirmation."},
+  {date:"2026-12-08",platform:"Indeed",company:"Luxoft",role:"Junior AI/ML Engineer",location:"Hyderabad",mode:"Onsite",salary:"Not disclosed",status:"Applied",note:"Applied via Luxoft career form (monthly salary 41,667; marketing consent unticked). Confirmation page shown."},
+  {date:"2026-12-08",platform:"Indeed",company:"Revalsys Technologies",role:"Full Stack Developer (Fresher)",location:"Hyderabad",mode:"Onsite",salary:"Not disclosed",status:"Skipped",note:"Later applied by user on company form (see Applied row)."},
+  {date:"2026-12-08",platform:"Naukri",company:"thinkbridge Software",role:"Business Analyst",location:"Remote",mode:"Remote",salary:"Not disclosed",status:"Skipped",note:"Later applied by user on company form (see Applied row)."},
+  {date:"2026-12-08",platform:"Naukri",company:"HCSIPL (Hindustan Consulting Services India)",role:"MNC Freshers Hiring, Developer Roles / Testing & Networking",location:"Hyderabad, Chennai, Bengaluru",mode:"Hybrid",salary:"3.5-7 Lacs PA",status:"Applied",note:"Applied via Naukri Apply."},
+  {date:"2026-12-08",platform:"Naukri",company:"Ibrowsejobs Technologies",role:"Software Engineer (Python, fresher)",location:"Remote (office Bengaluru)",mode:"Remote",salary:"5-14 Lacs PA",status:"Applied",note:"Applied via Naukri Apply."},
+  {date:"2026-12-08",platform:"Naukri",company:"Talentzo (FinTech client)",role:"SDE 1 at a FinTech Company",location:"Remote (office Bengaluru)",mode:"Remote",salary:"12-18 Lacs PA",status:"Applied",note:"0-3 yrs. Applied via Naukri Apply."},
+  {date:"2026-12-08",platform:"Naukri",company:"Wisewit Solutions",role:"AI DataOps Intern (3-month, full-time chance)",location:"Remote (office Kolar)",mode:"Remote",salary:"Not disclosed",status:"Applied",note:"Description says the internship is UNPAID (full-time at 3 LPA only for top performers). Applied by mistake before reading; user should know."},
+  {date:"2026-12-08",platform:"Naukri",company:"GOT Softwares",role:"Artificial Intelligence Intern",location:"Remote (office Chennai)",mode:"Remote",salary:"Not disclosed",status:"Applied",note:"Internship, 0-1 yrs. Applied via Naukri Apply."},
+  {date:"2026-12-08",platform:"Naukri",company:"Neti Software Services LLP",role:"Developers",location:"Hyderabad",mode:"Onsite",salary:"Not disclosed",status:"Skipped",note:"Opened company page via Naukri; page lists openings only, no application form."},
+  {date:"2026-12-08",platform:"Naukri",company:"Neti Software Services LLP",role:"AI Engineer",location:"Hyderabad",mode:"Onsite",salary:"Not disclosed",status:"Skipped",note:"Same company page as Developers role; no application form."},
+  { date:"2026-12-07", platform:"Indeed", company:"Vistex Asia-Pacific", role:"Associate Software Developer-Trainee (ABAP)", location:"Hyderabad", mode:"Office", salary:"Not disclosed", status:"Applied", note:"Listed as internship. User uploaded resume + solved CAPTCHA; approved employer consent, family at Vistex No, data reuse Yes." },
+  { date:"2026-12-07", platform:"Foundit", company:"SmartDocs Business Solutions", role:"Jr. Software Developer (Java / Spring Boot & Agentic AI)", location:"Hyderabad", mode:"Office", salary:"INR 3.5 - 6 LPA", status:"Applied", note:"Questionnaire: in Hyderabad Yes, Java/Spring Boot/Agentic AI experience No (honest), project link = portfolio." },
+  { date:"2026-12-07", platform:"Foundit", company:"PS Collaborations", role:"Software Developer", location:"Hyderabad", mode:"Office", salary:"INR 3 - 6 LPA", status:"Applied", note:"" },
+  { date:"2026-12-07", platform:"Foundit", company:"PS Collaborations", role:"Junior Software Developer", location:"Remote", mode:"Remote", salary:"INR 2.5 - 3.5 LPA", status:"Applied", note:"Foundit Job Preferences added to profile with user OK (Java, Python, SQL; Software Developer, Software Engineer)." },
+  { date:"2026-12-07", platform:"Foundit", company:"Webflux", role:"Software Developer", location:"Remote", mode:"Remote", salary:"INR 4.5 - 5.5 LPA", status:"Applied", note:"Hindi mandatory; user confirmed Hindi (7 Dec) and approved." },
+  { date:"2026-12-07", platform:"Naukri", company:"DSK Software Solutions", role:"Software Developer (2027 pass-outs)", location:"Hyderabad", mode:"Hybrid", salary:"4-5 Lacs PA", status:"Applied", note:"Recruiter chat: CTC skipped, notice 15 days or less, resides in Hyderabad Yes." },
+  { date:"2026-12-07", platform:"Naukri", company:"Client of Markmakers", role:"Data Analyst", location:"Remote (Gurugram office)", mode:"Remote", salary:"Not disclosed", status:"Applied", note:"" },
+  { date:"2026-12-07", platform:"Naukri", company:"Vrize", role:"AI Engineer - Apprentice", location:"Remote (Bengaluru)", mode:"Remote", salary:"50,000-2 Lacs PA (stipend 20k/month)", status:"Applied", note:"User approved 20k/month stipend." },
+  { date:"2026-12-07", platform:"LinkedIn", company:"CareerXperts Consulting", role:"Junior Software Engineer", location:"India (Remote)", mode:"Remote", salary:"Not disclosed", status:"Applied", note:"" },
+  { date:"2026-12-07", platform:"LinkedIn", company:"TalentRabbit", role:"Data Analyst", location:"Bengaluru (Remote)", mode:"Remote", salary:"Not disclosed", status:"Applied", note:"" },
+  { date:"2026-12-07", platform:"LinkedIn", company:"Data Eminence", role:"Machine Learning Developer", location:"India (Remote)", mode:"Remote", salary:"Not disclosed", status:"Applied", note:"Contract role." },
+  { date:"2026-12-07", platform:"LinkedIn", company:"Capgemini", role:"FBS Assoc Data Engineer", location:"Hyderabad", mode:"Hybrid", salary:"Not disclosed", status:"Applied", note:"" },
+  { date:"2026-12-07", platform:"LinkedIn", company:"Data Eminence", role:"Software Engineer I (entry level)", location:"India (Remote)", mode:"Remote", salary:"Not disclosed", status:"Applied", note:"Listed as a contract role." },
+  { date:"2026-12-07", platform:"LinkedIn", company:"CXO Media", role:"Software Engineer", location:"Hyderabad (Remote)", mode:"Remote", salary:"Not disclosed", status:"Applied", note:"" },
+  { date:"2026-12-07", platform:"LinkedIn", company:"Akoni Technologies", role:"Full Stack Engineer", location:"India (Remote)", mode:"Remote", salary:"Not disclosed", status:"Applied", note:"Listing wanted 1+ yrs; answered 0 yrs honestly after your approval." },
+  { date:"2026-12-07", platform:"LinkedIn", company:"Teamified", role:"AI Developer", location:"India (Remote)", mode:"Remote", salary:"Not disclosed", status:"Applied", note:"Applied after user asked; user answered the screening questions (page shows Application submitted)." },
+  { date:"2026-12-07", platform:"Naukri", company:"Jugla Technologies", role:"Java Full Stack Developer (React), 0-1 yrs", location:"Remote (Hyderabad)", mode:"Remote", salary:"Not disclosed", status:"Applied", note:"" },
+  { date:"2026-12-07", platform:"Naukri", company:"Rainertek IT Solutions", role:"Fullstack Developer (0-2 yrs)", location:"Hyderabad (Madhapur)", mode:"Office", salary:"90,000-1.25 LPA", status:"Applied", note:"Low pay; description mentions intern." },
+  { date:"2026-12-07", platform:"Naukri", company:"Golden Management Services", role:"Data Analyst (0-2 yrs)", location:"Hyderabad (also Pune, Bengaluru)", mode:"Hybrid", salary:"3.25-8.25 LPA", status:"Applied", note:"" },
+  { date:"2026-12-07", platform:"Naukri", company:"Nova Technologies", role:"Data Analyst Fresher, Data Analytics (0-1 yrs)", location:"Hyderabad (also Bengaluru, Delhi NCR)", mode:"Office", salary:"4.75-6.5 LPA", status:"Applied", progress:"Rejected", note:"" },
+  { date:"2026-12-07", platform:"Naukri", company:"Grhombus Technologies", role:"Fresher AI Engineer", location:"Hyderabad", mode:"Office", salary:"Not disclosed", status:"Skipped", note:"Apply on company site only. 7 Dec: clicked Apply on company site; Naukri redirected but company form URL not reachable in pane, so not completed." },
+  { date:"2026-12-06", platform:"LinkedIn", company:"Zeno HR", role:"Full Stack Engineer (0-3 yrs)", location:"India (Remote)", mode:"Remote", salary:"Not disclosed", status:"Applied", note:"" },
+  { date:"2026-12-06", platform:"LinkedIn", company:"Gini Talent", role:"Junior Software Engineer", location:"India (Remote)", mode:"Remote", salary:"Not disclosed", status:"Applied", note:"" },
+  { date:"2026-12-06", platform:"LinkedIn", company:"Zeno HR", role:"Python Developer", location:"India (Remote)", mode:"Remote", salary:"Not disclosed", status:"Applied", note:"Listing says 2+ yrs, freshers welcome." },
+  { date:"2026-12-06", platform:"Naukri", company:"Sataware Technologies", role:"Full Stack Developer (0-2 yrs)", location:"Remote (Bengaluru)", mode:"Remote", salary:"Not disclosed", status:"Applied", note:"" },
+  { date:"2026-12-06", platform:"Naukri", company:"Spartan Infosoft", role:"Python Developer (0-1 yrs)", location:"Remote (Mumbai)", mode:"Remote", salary:"3-3.5 LPA", status:"Applied", note:"" },
+  { date:"2026-12-06", platform:"LinkedIn", company:"Crewlia", role:"Software Engineer, New Grad (Remote)", location:"India (Remote)", mode:"Remote", salary:"$110,000-$150,000 USD (as listed)", status:"Applied", note:"Applied at your request despite warning signs. Beware of requests for money or ID." },
+  { date:"2026-12-06", platform:"LinkedIn", company:"Digitals AI", role:"Generative AI Engineer, Freshers 2026/27", location:"Hyderabad", mode:"Hybrid", salary:"Not disclosed (expected 5 LPA entered)", status:"Applied", note:"" },
+  { date:"2026-12-06", platform:"LinkedIn", company:"Zeno HR", role:"AI/ML Engineer", location:"India (Remote)", mode:"Remote", salary:"Not disclosed", status:"Applied", note:"" },
+  { date:"2026-12-06", platform:"LinkedIn", company:"Talentrix Digital Private Limited", role:"Software Engineer", location:"Bengaluru (Remote)", mode:"Remote", salary:"Not disclosed", status:"Applied", note:"" },
+  { date:"2026-12-06", platform:"LinkedIn", company:"Shriram General Insurance Co. Ltd.", role:"Software Engineer", location:"India (Remote)", mode:"Remote", salary:"Not disclosed", status:"Applied", note:"" },
+  { date:"2026-12-06", platform:"Naukri", company:"Creative Hands HR", role:"Software Engineer (0-2 yrs)", location:"Hyderabad, Chennai, Bengaluru", mode:"Office", salary:"1.75-3 LPA", status:"Applied", progress:"Rejected", note:"" },
+  { date:"2026-12-06", platform:"Naukri", company:"Syntrex Technology", role:"Software Engineer & Developer Programmer", location:"Hyderabad, Pune", mode:"Office", salary:"3.5-6 LPA", status:"Applied", note:"" },
+  { date:"2026-12-06", platform:"Naukri", company:"Independent recruiter (Leading MNC client)", role:"Hiring Software Engineers, Fresher & Experienced", location:"Hyderabad, Chennai, Bengaluru", mode:"Hybrid", salary:"3-8 LPA", status:"Applied", note:"" },
+  { date:"2026-12-06", platform:"Naukri", company:"Creative Hands HR", role:"Software Engineer, Developer / Programmer (2026 graduate)", location:"Hyderabad, Chennai, Bengaluru", mode:"Office", salary:"2-5 LPA", status:"Applied", progress:"Rejected", note:"Testing-focused role." },
+  { date:"2026-12-06", platform:"Naukri", company:"NetM Corporate Solutions", role:"Software Engineer Freshers MBA/MCA", location:"Hyderabad, Bengaluru", mode:"Hybrid", salary:"3-8 LPA", status:"Applied", note:"Listing targets MBA/MCA; may be rejected." },
+  { date:"2026-12-06", platform:"Naukri", company:"NetM Corporate Solutions", role:"Software Engineer (0-1 yrs)", location:"Hyderabad, Bengaluru", mode:"Hybrid", salary:"3-8 LPA", status:"Applied", note:"2nd listing." },
+  { date:"2026-12-06", platform:"Naukri", company:"NetM Corporate Solutions", role:"Software Engineer (0-1 yrs)", location:"Hyderabad, Bengaluru", mode:"Hybrid", salary:"3-8 LPA", status:"Applied", note:"" },
+  { date:"2026-12-06", platform:"Naukri", company:"Capgemini", role:"Software Engineer", location:"Hyderabad", mode:"Office", salary:"Not disclosed", status:"Applied", note:"" },
+  { date:"2026-12-06", platform:"Naukri", company:"Knowledgesprint Technologies", role:"Associate Software Engineer", location:"Hyderabad", mode:"Office", salary:"Not disclosed", status:"Applied", note:"Applied via company Google Form (JobID-170726-A)." },
+  { date:"2026-10-27", platform:"Company site: Infosys", company:"Infosys", role:"Specialist Programmer (Trainee) / Digital Specialist Engineer (Trainee)", location:"India", mode:"Office", salary:"Not disclosed", status:"Applied", progress:"Shortlisted", note:"Applied ~6 weeks before 2026-12-06 (earlier than this log). Gmail 2026-12-07: Infosys off-campus recruitment venue details and assessment guidelines received = assessment invite (Gmail check 2026-12-08)." },
+];
+/* ========================================================================= */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtDate = d => new Date(d + "T00:00:00").toLocaleDateString("en-IN", { weekday:"short", day:"numeric", month:"short", year:"numeric" });
+
+$("updated").textContent = fmtDate(LAST_UPDATED);
+
+const PROGRESS_KEY = "jobProgressV1";
+let progress = {};
+try { progress = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}"); } catch (e) { progress = {}; }
+const rowKey = r => [r.date, r.platform, r.company, r.role].join("|");
+const progOf = r => progress[rowKey(r)] || r.progress || "Pending";
+
+function stats() {
+  const applied = APPLICATIONS.filter(a => a.status === "Applied");
+  const days = new Set(applied.map(a => a.date)).size;
+  const items = [
+    [applied.length, "Applied in total"],
+    [applied.filter(a => a.platform === "Naukri").length, "On Naukri"],
+    [applied.filter(a => a.platform === "LinkedIn").length, "On LinkedIn"],
+    [applied.filter(a => a.platform === "Foundit").length, "On Foundit"],
+    [applied.filter(a => a.platform === "Indeed").length, "On Indeed"],
+    [applied.filter(a => progOf(a) === "Shortlisted").length, "Shortlisted"],
+    [applied.filter(a => progOf(a) === "Rejected").length, "Rejected"],
+    [days, "Days active"],
+  ];
+  $("stats").innerHTML = items.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+}
+
+function render() {
+  const q = $("q").value.trim().toLowerCase();
+  const p = $("platform").value, s = $("status").value, g = $("progress").value;
+  const rows = APPLICATIONS.filter(a =>
+    (!p || a.platform === p) && (!s || a.status === s) && (!g || (a.status === "Applied" && progOf(a) === g)) &&
+    (!q || [a.company, a.role, a.location, a.mode].join(" ").toLowerCase().includes(q))
+  ).sort((x, y) => y.date.localeCompare(x.date));
+
+  if (!rows.length) { $("out").innerHTML = '<div class="tablewrap"><div class="empty">No applications match.</div></div>'; return; }
+
+  const byDate = {};
+  rows.forEach(r => (byDate[r.date] = byDate[r.date] || []).push(r));
+  $("out").innerHTML = Object.keys(byDate).sort().reverse().map(d => `
+    <h2>${fmtDate(d)} &middot; ${byDate[d].filter(r => r.status === "Applied").length} applied</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Company</th><th>Role</th><th>Location</th><th>Salary</th><th>App</th><th>Status</th></tr></thead>
+      <tbody>${byDate[d].map(r => `
+        <tr>
+          <td class="co">${esc(r.company)}${r.status === "Applied" ? `<select class="prog ${progOf(r).toLowerCase()}" data-key="${esc(rowKey(r))}" aria-label="Progress for ${esc(r.company)}">${["Pending","Shortlisted","Rejected"].map(o => `<option${progOf(r) === o ? " selected" : ""}>${o}</option>`).join("")}</select>` : ""}</td>
+          <td>${esc(r.role)}${r.note ? `<div class="note ${/beware|risk/i.test(r.note) ? "warn" : ""}">${esc(r.note)}</div>` : ""}</td>
+          <td>${esc(r.location)}<div class="note">${esc(r.mode)}</div></td>
+          <td>${esc(r.salary)}</td>
+          <td><span class="tag platform-${esc(r.platform)}">${esc(r.platform)}</span></td>
+          <td><span class="tag ${r.status === "Applied" ? "applied" : "skipped"}">${esc(r.status)}</span></td>
+        </tr>`).join("")}
+      </tbody></table></div>`).join("");
+}
+
+["q","platform","status","progress"].forEach(id => $(id).addEventListener("input", render));
+$("out").addEventListener("change", e => {
+  const sel = e.target.closest("select.prog");
+  if (!sel) return;
+  progress[sel.dataset.key] = sel.value;
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch (err) {}
+  sel.className = "prog " + sel.value.toLowerCase();
+  stats();
+});
+stats(); render();
+</script>
+</body>
+</html>
