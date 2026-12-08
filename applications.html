@@ -42,6 +42,7 @@
   .prog.shortlisted { color:#1a7f4b; background:#e7f6ee; border-color:#bfe5cf; }
   .prog.rejected { color:#b42318; background:#fdecea; border-color:#f4c7c3; }
   .note { color:var(--muted); font-size:13px; margin-top:3px; }
+  .note.needs { color:#b45309; font-weight:600; background:#fef3c7; display:inline-block; padding:2px 6px; border-radius:4px; }
   .warn { color:var(--warn); }
   .empty { padding:24px; color:var(--muted); text-align:center; }
   footer { margin-top:28px; color:var(--muted); font-size:13px; }
@@ -197,7 +198,7 @@ function render() {
       <tbody>${byDate[d].map(r => `
         <tr>
           <td class="co">${esc(r.company)}${r.status === "Applied" ? `<select class="prog ${progOf(r).toLowerCase()}" data-key="${esc(rowKey(r))}" aria-label="Progress for ${esc(r.company)}">${["Pending","Shortlisted","Rejected"].map(o => `<option${progOf(r) === o ? " selected" : ""}>${o}</option>`).join("")}</select>` : ""}</td>
-          <td>${esc(r.role)}${r.note ? `<div class="note ${/beware|risk/i.test(r.note) ? "warn" : ""}">${esc(r.note)}</div>` : ""}</td>
+          <td>${esc(r.role)}${r.note ? `<div class="note ${/^NEEDS INFO/.test(r.note) ? "needs" : /beware|risk/i.test(r.note) ? "warn" : ""}">${esc(r.note)}</div>` : ""}</td>
           <td>${esc(r.location)}<div class="note">${esc(r.mode)}</div></td>
           <td>${esc(r.salary)}</td>
           <td><span class="tag platform-${esc(r.platform)}">${esc(r.platform)}</span></td>
