@@ -18,6 +18,10 @@
   .bar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; }
   .bar input, .bar select { padding:9px 12px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
   .bar input { flex:1; min-width:220px; }
+  .cats { display:flex; gap:12px; margin-bottom:22px; }
+  .cat { flex:1; max-width:260px; padding:14px 18px; border:2px solid var(--line); border-radius:12px; background:var(--card); font:inherit; font-size:17px; font-weight:700; color:var(--muted); cursor:pointer; text-align:left; }
+  .cat span { display:block; font-size:13px; font-weight:500; margin-top:2px; }
+  .cat.on { border-color:var(--accent); color:var(--accent); background:#eef3ff; }
   h2 { font-size:16px; margin:28px 0 10px; color:var(--muted); font-weight:600; letter-spacing:.02em; }
   .tablewrap { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow-x:auto; }
   table { width:100%; border-collapse:collapse; min-width:860px; }
@@ -48,6 +52,11 @@
   <h1>My Job Applications</h1>
   <p class="sub">Tulasi Reddy Ramidi &middot; updated <span id="updated"></span></p>
 
+  <div class="cats" id="cats" role="tablist" aria-label="Job category">
+    <button class="cat" data-cat="IT" role="tab" type="button"></button>
+    <button class="cat" data-cat="Non-IT" role="tab" type="button"></button>
+  </div>
+
   <div class="stats" id="stats"></div>
 
   <div class="bar">
@@ -70,6 +79,7 @@
 const LAST_UPDATED = "2026-12-08";
 const APPLICATIONS = [
   // platforms with a filter/stat: Naukri, LinkedIn, Foundit, Indeed (add new ones to the dropdown, the CSS and stats())
+  // category: every row is IT unless it has cat:"Non-IT" (set cat:"Non-IT" on any non-IT job; the IT / Non-IT buttons at the top filter by it)
   // optional field progress:"Shortlisted"|"Rejected" (default Pending); your choice in the dropdown overrides it
   // date (YYYY-MM-DD), platform, company, role, location, mode, salary, status, note
   {date:"2026-12-08",platform:"Naukri",company:"thinkbridge Software",role:"Business Analyst",location:"Remote",mode:"Remote",salary:"Not disclosed",status:"Applied",note:"Applied by user on thinkbridge company form (US Pacific overlap required)."},
@@ -143,9 +153,23 @@ let progress = {};
 try { progress = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}"); } catch (e) { progress = {}; }
 const rowKey = r => [r.date, r.platform, r.company, r.role].join("|");
 const progOf = r => progress[rowKey(r)] || r.progress || "Pending";
+const catOf = r => r.cat === "Non-IT" ? "Non-IT" : "IT";
+const CAT_KEY = "jobCategoryV1";
+let cat = "IT";
+try { cat = localStorage.getItem(CAT_KEY) === "Non-IT" ? "Non-IT" : "IT"; } catch (e) {}
+const inCat = () => APPLICATIONS.filter(a => catOf(a) === cat);
+
+function cats() {
+  document.querySelectorAll("#cats .cat").forEach(b => {
+    const c = b.dataset.cat, n = APPLICATIONS.filter(a => catOf(a) === c && a.status === "Applied").length;
+    b.innerHTML = `${c}<span>${n} applied</span>`;
+    b.classList.toggle("on", c === cat);
+    b.setAttribute("aria-selected", c === cat);
+  });
+}
 
 function stats() {
-  const applied = APPLICATIONS.filter(a => a.status === "Applied");
+  const applied = inCat().filter(a => a.status === "Applied");
   const days = new Set(applied.map(a => a.date)).size;
   const items = [
     [applied.length, "Applied in total"],
@@ -163,12 +187,12 @@ function stats() {
 function render() {
   const q = $("q").value.trim().toLowerCase();
   const p = $("platform").value, s = $("status").value, g = $("progress").value;
-  const rows = APPLICATIONS.filter(a =>
+  const rows = inCat().filter(a =>
     (!p || a.platform === p) && (!s || a.status === s) && (!g || (a.status === "Applied" && progOf(a) === g)) &&
     (!q || [a.company, a.role, a.location, a.mode].join(" ").toLowerCase().includes(q))
   ).sort((x, y) => y.date.localeCompare(x.date));
 
-  if (!rows.length) { $("out").innerHTML = '<div class="tablewrap"><div class="empty">No applications match.</div></div>'; return; }
+  if (!rows.length) { $("out").innerHTML = `<div class="tablewrap"><div class="empty">No ${cat} applications match.</div></div>`; return; }
 
   const byDate = {};
   rows.forEach(r => (byDate[r.date] = byDate[r.date] || []).push(r));
@@ -197,7 +221,14 @@ $("out").addEventListener("change", e => {
   sel.className = "prog " + sel.value.toLowerCase();
   stats();
 });
-stats(); render();
+$("cats").addEventListener("click", e => {
+  const b = e.target.closest(".cat");
+  if (!b) return;
+  cat = b.dataset.cat;
+  try { localStorage.setItem(CAT_KEY, cat); } catch (err) {}
+  cats(); stats(); render();
+});
+cats(); stats(); render();
 </script>
 </body>
 </html>
