@@ -61,7 +61,7 @@
 
   <div class="bar">
     <input id="q" type="search" placeholder="Search company, role or location">
-    <select id="platform"><option value="">All platforms</option><option>Naukri</option><option>LinkedIn</option><option>Foundit</option><option>Indeed</option></select>
+    <select id="platform"><option value="">All platforms</option></select>
     <select id="status"><option value="">All statuses</option><option>Applied</option><option>Skipped</option></select>
     <select id="progress"><option value="">All progress</option><option>Pending</option><option>Shortlisted</option><option>Rejected</option></select>
   </div>
@@ -78,7 +78,7 @@
 /* ===== DATA: add new applications at the TOP of this list, every day. NEVER delete any entry. ===== */
 const LAST_UPDATED = "2026-12-08";
 const APPLICATIONS = [
-  // platforms with a filter/stat: Naukri, LinkedIn, Foundit, Indeed (add new ones to the dropdown, the CSS and stats())
+  // platforms with a filter/stat: Naukri, LinkedIn, Foundit, Indeed (new platforms appear in the dropdown with their applied count automatically; just add a .platform-<Name> CSS class)
   // category: every row is IT unless it has cat:"Non-IT" (set cat:"Non-IT" on any non-IT job; the IT / Non-IT buttons at the top filter by it)
   // optional field progress:"Shortlisted"|"Rejected" (default Pending); your choice in the dropdown overrides it
   // date (YYYY-MM-DD), platform, company, role, location, mode, salary, status, note
@@ -171,18 +171,11 @@ function cats() {
 
 function stats() {
   const applied = inCat().filter(a => a.status === "Applied");
-  const days = new Set(applied.map(a => a.date)).size;
-  const items = [
-    [applied.length, "Applied in total"],
-    [applied.filter(a => a.platform === "Naukri").length, "On Naukri"],
-    [applied.filter(a => a.platform === "LinkedIn").length, "On LinkedIn"],
-    [applied.filter(a => a.platform === "Foundit").length, "On Foundit"],
-    [applied.filter(a => a.platform === "Indeed").length, "On Indeed"],
-    [applied.filter(a => progOf(a) === "Shortlisted").length, "Shortlisted"],
-    [applied.filter(a => progOf(a) === "Rejected").length, "Rejected"],
-    [days, "Days active"],
-  ];
-  $("stats").innerHTML = items.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+  $("stats").innerHTML = `<div class="stat"><b>${applied.length}</b><span>Applied in total</span></div>`;
+  const sel = $("platform"), cur = sel.value;
+  const names = [...new Set(["Naukri","LinkedIn","Foundit","Indeed",...inCat().map(a => a.platform)])];
+  sel.innerHTML = '<option value="">All platforms</option>' + names.map(n => `<option value="${esc(n)}">${esc(n)} (${applied.filter(a => a.platform === n).length})</option>`).join("");
+  sel.value = names.includes(cur) ? cur : "";
 }
 
 function render() {
