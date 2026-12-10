@@ -63,7 +63,7 @@
   <div class="bar">
     <input id="q" type="search" placeholder="Search company, role or location">
     <select id="platform"><option value="">All platforms</option></select>
-    <select id="status"><option value="">All statuses</option><option>Applied</option><option>Skipped</option></select>
+    <select id="status" hidden><option value="">All statuses</option><option>Applied</option></select>
     <select id="progress"><option value="">All progress</option><option>Pending</option><option>Shortlisted</option><option>Rejected</option></select>
   </div>
 
@@ -196,7 +196,8 @@ const catOf = r => r.cat === "Non-IT" ? "Non-IT" : "IT";
 const CAT_KEY = "jobCategoryV1";
 let cat = "IT";
 try { cat = localStorage.getItem(CAT_KEY) === "Non-IT" ? "Non-IT" : "IT"; } catch (e) {}
-const inCat = () => APPLICATIONS.filter(a => catOf(a) === cat);
+// Skipped rows stay in the data (never deleted) but are hidden from the page (user instruction 2026-12-10).
+const inCat = () => APPLICATIONS.filter(a => catOf(a) === cat && a.status !== "Skipped");
 
 function cats() {
   document.querySelectorAll("#cats .cat").forEach(b => {
