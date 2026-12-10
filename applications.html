@@ -77,12 +77,18 @@
 
 <script>
 /* ===== DATA: add new applications at the TOP of this list, every day. NEVER delete any entry. ===== */
-const LAST_UPDATED = "2026-12-09";
+const LAST_UPDATED = "2026-12-10";
 const APPLICATIONS = [
   // platforms with a filter/stat: Naukri, LinkedIn, Foundit, Indeed (new platforms appear in the dropdown with their applied count automatically; just add a .platform-<Name> CSS class)
   // category: every row is IT unless it has cat:"Non-IT" (set cat:"Non-IT" on any non-IT job; the IT / Non-IT buttons at the top filter by it)
   // optional field progress:"Shortlisted"|"Rejected" (default Pending); your choice in the dropdown overrides it
   // date (YYYY-MM-DD), platform, company, role, location, mode, salary, status, note
+  {date:"2026-12-10",platform:"Naukri",company:"Talent Acquaintance",role:"Data Analyst (MIS) / Back Office / Trainer - WFH (0-5 yrs)",location:"Remote (Pan India)",mode:"Remote",salary:"2.5-5 Lacs PA",status:"Skipped",note:"Skipped: possible scam (one post for many WFH roles, asks you to watch a YouTube video first, back-office pay 12,300/month)."},
+  {date:"2026-12-10",platform:"Naukri",company:"Webrex Studio LLP",role:"Remote MERN Stack Internship (10k stipend)",location:"Ahmedabad",mode:"Onsite",salary:"2.75-3.25 Lacs PA",status:"Skipped",note:"Skipped: tagged Remote but JD says in-person in Ahmedabad."},
+  {date:"2026-12-10",platform:"Naukri",company:"Gururo",role:"Associate Cloud Engineer (0-3 yrs)",location:"Austin, Texas, USA",mode:"Onsite",salary:"Not disclosed",status:"Skipped",note:"Skipped: US onsite role, company-site apply only."},
+  {date:"2026-12-10",platform:"Naukri",company:"Dhoot Transmission",role:"Marketing Intern + Data Analyst (0-1 yrs)",location:"Pune",mode:"Onsite",salary:"Not disclosed",status:"Skipped",note:"Skipped: work location Pune."},
+  {date:"2026-12-10",platform:"Naukri",company:"Ccmrpmservices",role:"Virtual Medical Assistant & Front Office - US Clinic (WFH night shift)",location:"Remote",mode:"Remote",salary:"3.5-3.75 Lacs PA",status:"Skipped",note:"Skipped: needs a postgraduate degree; independent-contractor 6-12 month agreement.",cat:"Non-IT"},
+  {date:"2026-12-10",platform:"Indeed",company:"MSR EDUSOFT PVT.LTD.",role:"Python Full Stack Developer",location:"Remote (Ameerpet, Hyderabad)",mode:"Remote",salary:"1.35-3.94 Lacs PA",status:"Skipped",note:"Skipped: JD says 2026 batch not eligible (pass-out 2012-2025); training institute."},
   {date:"2026-12-09",platform:"Company site: Accenture",company:"Accenture",role:"IT Customer Service New Associate (Service Desk Non-Voice, any graduate, 0-1 yrs)",location:"Hyderabad",mode:"Onsite",salary:"Not disclosed",status:"Applied",note:"Applied via mycareer.accenture.com after you signed in (OTP). Accenture shows 'application form successfully submitted' and says an active application already exists; the role is not named on that page, so confirm in your email. Accenture allows ONE active application at a time (withdraw it to apply elsewhere). Rotational shifts. A test link should arrive by email."},
   {date:"2026-12-09",platform:"Naukri",company:"Ignitefortune Tech",role:"Software Developer Java with Python knowledge (0-1 yrs)",location:"Remote (hiring office Chennai)",mode:"Remote",salary:"Not disclosed",status:"Applied",note:"Naukri apply; recruiter question 'worked on any project' = Yes."},
   {date:"2026-12-09",platform:"Naukri",company:"Creative Hands HR",role:"CS/IT Freshers (PHP, MySQL, HTML/CSS)",location:"Hyderabad, Chennai, Bengaluru",mode:"Onsite",salary:"2-4 Lacs PA",status:"Applied",note:"Consultancy resume pool ('we will call once requirements are active'). Earlier Creative Hands HR roles were Not shortlisted."},
